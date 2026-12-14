@@ -71,7 +71,7 @@ dtoverlay=imx219
 | `DEVICE_TOKEN` | yes | Token generated for this camera on the server. |
 | `SERVER_HOST` | yes | Server host name, without scheme. TLS is checked against it. |
 | `SERVER_IP` | yes | Address the Pi reaches `SERVER_HOST` at; pinned in the container's `/etc/hosts`. |
-| `PI_CAMERA_VERSION` | no | Image tag, default `latest`. Short commit SHAs pin a version. |
+| `PI_CAMERA_VERSION` | no | Image tag, default `latest`. `sha-<short commit>` tags pin a version. |
 | `RUST_LOG` | no | Log filter, default `info`; `device_agent=debug` for details. |
 
 ## Device nodes
