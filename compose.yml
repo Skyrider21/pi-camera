@@ -1,0 +1,63 @@
+# Raspberry Pi camera agent: streams the Pi camera module to a Watch Grandma
+# server. Settings in .env next to this file (see .env.example).
+#   docker compose up -d && docker compose logs -f
+# The Pi must already have a route to SERVER_IP (VPN, Tailscale, LAN);
+# this stack does not set one up.
+name: pi-camera
+
+services:
+  pi-camera:
+    # Prebuilt for linux/arm64; a Rust build does not fit a Pi 3B's 1 GB RAM.
+    image: ghcr.io/skyrider21/pi-camera:${PI_CAMERA_VERSION:-latest}
+    network_mode: host
+    extra_hosts:
+      - "${SERVER_HOST}:${SERVER_IP:?Set SERVER_IP to the address the Pi reaches SERVER_HOST at}"
+    environment:
+      WATCH_DEVICE_ID: "${DEVICE_ID:?Set DEVICE_ID to the camera's ID registered on the server}"
+      WATCH_DEVICE_TOKEN: "${DEVICE_TOKEN:?Set DEVICE_TOKEN to the token registered for this device}"
+      WATCH_DEVICE_SERVER_URL: "wss://${SERVER_HOST:?Set SERVER_HOST to the server's host name}/ws/device"
+      WATCH_DEVICE_RTSP_URL: "rtsp://${SERVER_HOST}:8554/${DEVICE_ID}"
+      RUST_LOG: "${RUST_LOG:-info}"
+    # The agent's settings file is baked into the image as /config/device.toml.
+    volumes:
+      # libcamera enumerates cameras through udev.
+      - /run/udev:/run/udev:ro
+    # Raspberry Pi 3B with a CSI camera (Raspberry Pi OS trixie): unicam
+    # (video0), bcm2835-codec (video10-12, 18, 31), bcm2835-isp (video13-16,
+    # 20-23), media controllers, VCHIQ and the DMA heaps. Other models may
+    # name them differently: compare with `ls -l /dev/video* /dev/media*`.
+    devices:
+      - /dev/video0
+      - /dev/video10
+      - /dev/video11
+      - /dev/video12
+      - /dev/video13
+      - /dev/video14
+      - /dev/video15
+      - /dev/video16
+      - /dev/video18
+      - /dev/video20
+      - /dev/video21
+      - /dev/video22
+      - /dev/video23
+      - /dev/video31
+      - /dev/media0
+      - /dev/media1
+      - /dev/media2
+      - /dev/media3
+      - /dev/vchiq
+      - /dev/dma_heap
+    # The host's video group, which owns all of these nodes.
+    group_add:
+      - "44"
+    # Nothing here is privileged.
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    restart: unless-stopped
+    # Spare the SD card.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
