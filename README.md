@@ -81,7 +81,7 @@ Pi OS trixie, plus the `video` group (GID 44) that owns them. Other models can n
 them differently; compare with
 
 ```sh
-ls -l /dev/video* /dev/media* /dev/vchiq /dev/dma_heap/
+ls -l /dev/video* /dev/v4l-subdev* /dev/media* /dev/vchiq /dev/dma_heap/
 getent group video
 ```
 
@@ -92,7 +92,7 @@ listed node does not exist.
 
 | Symptom | Likely cause |
 |---|---|
-| Container restarts, log mentions no cameras | Camera not detected on the host (see Requirements), or a device node missing from `devices:` |
+| `no cameras available` / `Device node /dev/v4l-subdev0 can't` | Camera not detected on the host (see Requirements), or a device node (often `/dev/v4l-subdev*`) missing from `devices:` |
 | `Permission denied` on `/dev/video*` or `/dev/dma_heap` | Wrong group in `group_add:` |
 | WebSocket connection refused / timeout | No route to `SERVER_IP` on TCP 443, or wrong `SERVER_IP` |
 | `401` from the server | Wrong `DEVICE_ID` or `DEVICE_TOKEN` |
